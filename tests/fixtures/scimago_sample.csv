@@ -1,0 +1,5 @@
+Rank;Sourceid;Title;Type;Issn;Publisher;SJR;SJR Best Quartile;H index;Categories;Areas
+1;1;Journal of Example Vision;journal;"12345678, 87654321";Example Press;2,345;Q1;120;"Computer Vision and Pattern Recognition (Q1); Remote Sensing (Q2)";"Computer Science; Earth and Planetary Sciences"
+2;2;Example Drones Letters;journal;22334455;Sample Publisher;0,812;Q2;40;"Aerospace Engineering (Q2); Computer Science Applications (Q3)";Engineering
+3;3;Sample Access Journal;journal;99887766;Sample Publisher;0,601;Q3;80;Computer Science (miscellaneous) (Q3);Computer Science
+4;4;Proceedings of the Example Conference;conference and proceedings;11112222;Example Press;0,300;Q4;10;Computer Vision and Pattern Recognition (Q4);Computer Science

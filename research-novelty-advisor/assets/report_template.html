@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__REPORT_TITLE__</title>
+<style>
+:root{--bg:#fafaf9;--card:#ffffff;--text:#1c1917;--muted:#57534e;--border:#e7e5e4;--accent:#2563eb;
+--good:#166534;--good-bg:#dcfce7;--warn:#92400e;--warn-bg:#fef3c7;--bad:#991b1b;--bad-bg:#fee2e2;--neutral:#44403c;--neutral-bg:#f5f5f4;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1d1c;--text:#f5f5f4;--muted:#a8a29e;--border:#3a3735;--accent:#7cb3ff;
+--good:#86efac;--good-bg:#14301d;--warn:#fcd34d;--warn-bg:#3a2a0c;--bad:#fca5a5;--bad-bg:#3b1414;--neutral:#d6d3d1;--neutral-bg:#2a2826}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:20px;margin:24px 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+p{margin:6px 0}
+a{color:var(--accent)}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;margin:2px 4px 2px 0;background:var(--neutral-bg);color:var(--neutral);border:1px solid var(--border)}
+.badge.good{background:var(--good-bg);color:var(--good)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.badge.big{font-size:16px;padding:5px 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--border);margin-top:16px;padding-bottom:8px}
+.tab{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab:focus-visible,input:focus-visible,select:focus-visible,th.sortable:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.card.wide{grid-column:1/-1}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+input[type=search],select{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font:inherit}
+input[type=search]{min-width:220px}
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--border);font-size:13.5px}
+th{background:var(--neutral-bg);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+th.sortable{cursor:pointer;user-select:none}
+tr.mine td{background:var(--good-bg)}
+tr:last-child td{border-bottom:none}
+.chips{display:inline-flex;flex-wrap:wrap;gap:4px}
+.chip{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;background:var(--neutral-bg);border:1px solid var(--border);color:var(--neutral);text-decoration:none}
+a.chip{color:var(--accent)}
+.callout{border-left:4px solid var(--warn);background:var(--warn-bg);color:var(--text);padding:10px 14px;border-radius:8px;margin-top:14px}
+.callout ul{margin:6px 0 0 18px;padding:0}
+.item{border-top:1px solid var(--border);padding:10px 0}
+.item:first-of-type{border-top:none}
+.meter{height:6px;border-radius:4px;background:var(--neutral-bg);overflow:hidden;margin-top:4px;max-width:160px}
+.meter>span{display:block;height:100%}
+ol,ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.progress{height:8px;background:var(--neutral-bg);border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.progress>span{display:block;height:100%;background:var(--good);width:0;transition:width .2s}
+label.check{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.next{margin-top:28px}
+pre.code{background:var(--neutral-bg);border:1px solid var(--border);border-radius:8px;padding:10px;overflow:auto;max-height:520px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+details summary{cursor:pointer;font-weight:600;margin:6px 0}
+details button{margin:6px 0}
+.next ol{font-size:15px}
+.actions{display:flex;gap:8px;margin-top:6px}
+button.plain{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+footer{margin-top:32px;color:var(--muted);font-size:12.5px}
+@media print{
+ body{background:#fff;color:#000}
+ .tabs,.controls,.actions{display:none}
+ section.panel[hidden]{display:block!important}
+ .card,.tablewrap{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <h1 id="title"></h1>
+  <div class="muted" id="sub"></div>
+  <div class="stats" id="stats"></div>
+  <div class="actions"><button type="button" class="plain" id="printBtn">Print or save as PDF</button></div>
+ </header>
+ <nav class="tabs" id="tabs" role="tablist" aria-label="Report boxes"></nav>
+ <main>
+  <section class="panel" id="b1"></section>
+  <section class="panel" id="b2"></section>
+  <section class="panel" id="b3"></section>
+  <section class="panel" id="b4"></section>
+  <section class="panel" id="b5"></section>
+  <section class="panel" id="b6"></section>
+  <section class="next" id="next"></section>
+ </main>
+ <footer>Generated by research-novelty-advisor. Verify every cited paper at its link before using it in your own work. A "no close match" result reflects the searches that were run, not a guarantee.</footer>
+</div>
+
+<script id="report-data" type="application/json">__REPORT_JSON__</script>
+<script>
+(function(){
+'use strict';
+var D=JSON.parse(document.getElementById('report-data').textContent);
+var papers=D.papers||[];
+var P={};papers.forEach(function(p){P[p.id]=p;});
+var COV={};((D.code_review&&D.code_review.coverage)||[]).forEach(function(c){COV[c.ref]=c;});
+var showTab=null;
+
+function $(s,r){return (r||document).querySelector(s);}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined&&text!==null)e.textContent=String(text);return e;}
+function add(parent){for(var i=1;i<arguments.length;i++){var k=arguments[i];if(k===null||k===undefined||k===false)continue;parent.appendChild(typeof k==='string'?document.createTextNode(k):k);}return parent;}
+function safeUrl(u){return /^https?:\/\//i.test(u||'')?u:null;}
+function badge(text,kind,extra){return el('span','badge '+(kind||'neutral')+(extra?' '+extra:''),text);}
+function link(text,url){var u=safeUrl(url);if(!u)return el('span',null,text);var a=el('a',null,text);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a;}
+
+var VERDICT={'Novel':'good','Incremental':'warn','Already done':'bad'};
+var STATUS={'Yes':'bad','Partially':'warn','No':'good'};
+var OVERLAP={'High':'bad','Medium':'warn','Low':'good'};
+var FEAS={'High':'good','Medium':'warn','Low':'bad'};
+var EFFORT={'Low':'good','Medium':'warn','High':'bad'};
+var ORDER={'High':0,'Medium':1,'Low':2};
+
+function evidence(ids){
+ var w=el('span','chips');
+ (ids||[]).forEach(function(id){
+  var p=P[id];var u=p&&safeUrl(p.url);
+  var c=u?el('a','chip',id):el('span','chip',id);
+  if(u){c.href=u;c.target='_blank';c.rel='noopener noreferrer';}
+  if(p)c.title=p.title+(p.year?' ('+p.year+')':'');
+  w.appendChild(c);
+ });
+ return w;
+}
+
+function renderHeader(){
+ var m=D.meta||{},n=D.novelty||{};
+ $('#title').textContent=m.title||'Research novelty report';
+ var sub=[];
+ if(m.baseline)sub.push('Baseline: '+m.baseline);
+ if(m.proposed_model)sub.push('Proposed: '+m.proposed_model);
+ if(m.date)sub.push(m.date);
+ $('#sub').textContent=sub.join('  \u00b7  ');
+ var st=$('#stats');
+ add(st,badge('Verdict: '+(n.verdict||'n/a'),VERDICT[n.verdict]||'neutral','big'));
+ if(D.publication&&D.publication.as_is){var pa=D.publication.as_is,pp=D.publication.projected;
+  add(st,badge('Journal outlook now: '+(pa.range||'n/a'),qkind(pa.range),'big'));
+  if(pp&&pp.range)add(st,badge('After improvements: '+pp.range,qkind(pp.range),'big'));}
+ if(D.code_review&&D.code_review.verification){var cv=D.code_review.verification;
+  add(st,badge(cv.guard_ok?'Novelty code unchanged':'Protected code CHANGED',cv.guard_ok?'good':'bad'));
+  var chg3=((D.improvements&&D.improvements.changes)||[]);
+  if(chg3.length){var wr=chg3.filter(function(c){var v=COV[c.id];return v&&(v.status==='implemented'||v.status==='opt-in');}).length;
+   add(st,badge('Box 3 in code: '+wr+' of '+chg3.length,wr===chg3.length?'good':'warn'));}
+  add(st,badge('Code findings: '+(cv.findings_before===undefined?'?':cv.findings_before)+' \u2192 '+(cv.findings_after===undefined?'?':cv.findings_after)));}
+ add(st,badge(papers.length+' papers reviewed'));
+ var by={};papers.forEach(function(p){var s=p.source||'unknown';by[s]=(by[s]||0)+1;});
+ Object.keys(by).forEach(function(s){add(st,badge(s+': '+by[s]));});
+ if(m.searches_run)add(st,badge(m.searches_run+' searches'));
+ if(m.consensus_used===false)add(st,badge('Consensus not used','warn'));
+ if(m.delta){add($('#sub'),el('div','small',('Delta vs baseline: '+m.delta)));}
+}
+
+function renderB1(){
+ var root=$('#b1');var L=D.landscape||{};
+ add(root,el('h2',null,'Box 1 \u00b7 Landscape: problems solved and shortcomings'));
+ var ctrl=el('div','controls');
+ var q=document.createElement('input');q.type='search';q.placeholder='Filter papers by keyword';q.setAttribute('aria-label','Filter papers');
+ var sel=document.createElement('select');sel.setAttribute('aria-label','Filter by relation');
+ [['all','All relations'],['same-baseline','Same baseline'],['same-task','Same task'],['adjacent','Adjacent domain']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];sel.appendChild(op);});
+ var count=el('span','muted small');
+ add(ctrl,q,sel,count);
+ var wrap=el('div','tablewrap');var table=el('table');var thead=el('thead');var hr=el('tr');
+ var sortDir=0;
+ ['Paper','Year','Source','Problem it solves','Approach and results','Shortcomings'].forEach(function(c){
+  var th=el('th',null,c);
+  if(c==='Year'){
+   th.className='sortable';th.tabIndex=0;th.setAttribute('role','button');
+   var flip=function(){sortDir=sortDir===1?-1:1;th.textContent='Year '+(sortDir===1?'\u25b2':'\u25bc');draw();};
+   th.addEventListener('click',flip);
+   th.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});
+  }
+  hr.appendChild(th);
+ });
+ thead.appendChild(hr);table.appendChild(thead);
+ var tbody=el('tbody');table.appendChild(tbody);wrap.appendChild(table);
+
+ function row(p,mine){
+  var tr=el('tr',mine?'mine':null);
+  var c1=el('td');
+  if(mine){add(c1,el('strong',null,p.label||'Your model'));}
+  else{
+   add(c1,link(p.title||'(untitled)',p.url),el('div','small muted',[p.authors,p.venue].filter(Boolean).join(' \u00b7 ')),badge(p.id||'?'));
+   if(p.verified===false)add(c1,badge('unverified','warn'));
+  }
+  var c2=el('td',null,mine?'':(p.year||''));
+  var c3=el('td',null,mine?'':(p.source||''));
+  var c4=el('td',null,p.problem||'');
+  var c5=el('td');
+  add(c5,el('div',null,p.approach||''));
+  if(p.dataset)add(c5,el('div','small muted','Data: '+p.dataset));
+  if(p.results)add(c5,el('div','small','Results: '+p.results));
+  var c6=el('td',null,p.shortcomings||'');
+  add(tr,c1,c2,c3,c4,c5,c6);
+  return tr;
+ }
+ function draw(){
+  tbody.textContent='';
+  if(D.user_model)tbody.appendChild(row(D.user_model,true));
+  var term=q.value.trim().toLowerCase();var rel=sel.value;
+  var list=papers.filter(function(p){
+   if(rel!=='all'&&p.relation!==rel)return false;
+   if(!term)return true;
+   return [p.title,p.authors,p.venue,p.problem,p.approach,p.dataset,p.results,p.shortcomings].join(' ').toLowerCase().indexOf(term)!==-1;
+  });
+  if(sortDir!==0)list=list.slice().sort(function(a,b){return sortDir*((a.year||0)-(b.year||0));});
+  list.forEach(function(p){tbody.appendChild(row(p,false));});
+  count.textContent=list.length+' of '+papers.length+' papers shown';
+ }
+ q.addEventListener('input',draw);sel.addEventListener('change',draw);
+ add(root,ctrl,wrap);draw();
+ var gaps=L.common_gaps||[];
+ if(gaps.length){
+  var co=el('div','callout');add(co,el('strong',null,'Gaps common across these papers'));
+  var ul=el('ul');gaps.forEach(function(g){add(ul,el('li',null,g));});add(co,ul);add(root,co);
+ }
+}
+
+function qkind(range){var m=/Q[1-4]/.exec(range||'');return m?({'Q1':'good','Q2':'good','Q3':'warn','Q4':'bad'})[m[0]]:'neutral';}
+function qbadge(q){return badge(q||'n/a',qkind(q));}
+
+function renderVerification(grid){
+ var V=D.verification;if(!V)return;
+ var c=el('div','card wide');
+ add(c,el('h3',null,'Automated novelty verification'));
+ add(c,badge(V.google_scholar_direct?'Google Scholar queried directly (via SerpApi)':'Scholar-style search, not Google Scholar directly',V.google_scholar_direct?'good':'warn'));
+ (V.providers||[]).forEach(function(p){add(c,badge(p));});
+ add(c,badge((V.queries||[]).length+' queries'));
+ if((V.must_terms||[]).length)add(c,el('p','small muted','Idea terms checked: '+V.must_terms.join('   +   ')));
+ var cs=V.candidates||[];
+ if(cs.length){
+  var w=el('div','tablewrap');var t=el('table');t.style.minWidth='640px';
+  var hr=el('tr');['Candidate','Year','Concept coverage','Note'].forEach(function(h){add(hr,el('th',null,h));});var thd=el('thead');thd.appendChild(hr);t.appendChild(thd);
+  var tb=el('tbody');
+  cs.forEach(function(x){
+   var tr=el('tr');var a=el('td');add(a,link(x.title||'(untitled)',x.url));
+   var cv=el('td');var cov=Math.max(0,Math.min(1,Number(x.coverage)||0));
+   add(cv,el('span','small',Math.round(cov*100)+'%'));
+   var m=el('div','meter');var b=el('span');b.style.width=Math.round(cov*100)+'%';b.style.background='var(--'+(cov>=0.75?'bad':cov>=0.5?'warn':'good')+')';m.appendChild(b);cv.appendChild(m);
+   add(tr,a,el('td',null,x.year||''),cv,el('td',null,x.note||''));tb.appendChild(tr);
+  });
+  t.appendChild(tb);w.appendChild(t);c.appendChild(w);
+ }
+ var rr=el('div','callout');add(rr,el('strong',null,'Residual risk'),el('p',null,V.residual_risk||'Not stated.'));c.appendChild(rr);
+ grid.appendChild(c);
+}
+
+function renderB2(){
+ var root=$('#b2');var n=D.novelty||{};
+ add(root,el('h2',null,'Box 2 \u00b7 Novelty check'));
+ var grid=el('div','grid');
+ var v=el('div','card');
+ add(v,el('h3',null,'Verdict'),badge(n.verdict||'n/a',VERDICT[n.verdict]||'neutral','big'),el('p',null,n.verdict_reason||''));
+ var a=el('div','card');
+ add(a,el('h3',null,'Is the baseline problem already solved?'),badge(n.baseline_status||'n/a',STATUS[n.baseline_status]||'neutral','big'),el('p',null,n.baseline_evidence||''),evidence(n.baseline_paper_ids));
+ add(grid,v,a);
+ var b=el('div','card wide');
+ add(b,el('h3',null,'Closest existing work to your model'));
+ var ms=n.closest_matches||[];
+ if(!ms.length){add(b,el('p','muted','No close match found in the searches that were run. This is not proof that none exists; see the residual risk below for what the search could not cover.'));}
+ ms.forEach(function(m){
+  var it=el('div','item');var p=P[m.paper_id];
+  var head=el('div');
+  add(head,evidence([m.paper_id]),' ',el('strong',null,p?p.title:'(paper not in list)'),' ',badge('Overlap: '+(m.overlap||'n/a'),OVERLAP[m.overlap]||'neutral'));
+  var meter=el('div','meter');var bar=el('span');
+  var pct={'High':100,'Medium':60,'Low':25}[m.overlap]||0;
+  bar.style.width=pct+'%';bar.style.background='var(--'+(OVERLAP[m.overlap]||'neutral')+')';
+  meter.appendChild(bar);
+  add(it,head,meter,el('p','small','Overlaps: '+(m.what_overlaps||'')),el('p','small','Differs: '+(m.what_differs||'')));
+  add(b,it);
+ });
+ add(grid,b);renderVerification(grid);add(root,grid);
+}
+
+var COVK={'implemented':'good','opt-in':'warn','pending':'bad','not-in-code':'neutral','declined':'neutral'};
+function refChip(label,tab,target){
+ var a=el('a','chip',label);a.href='#';a.title='Go to '+label;
+ a.addEventListener('click',function(e){e.preventDefault();if(showTab)showTab(tab);var t=target&&document.getElementById(target);if(t&&t.scrollIntoView)t.scrollIntoView({block:'center'});});
+ return a;
+}
+
+function renderB3(){
+ var root=$('#b3');var I=D.improvements||{};var mode=I.mode||'both';
+ add(root,el('h2',null,'Box 3 \u00b7 Improvement and direction'));
+ var changes=I.changes||[],dirs=(I.directions||[]).slice().sort(function(a,b){return (ORDER[a.feasibility]===undefined?9:ORDER[a.feasibility])-(ORDER[b.feasibility]===undefined?9:ORDER[b.feasibility]);});
+ function changesBlock(){
+  if(!changes.length)return;
+  add(root,el('h3',null,'Changes to try in your model'));
+  var g=el('div','grid');
+  changes.forEach(function(c){
+   var card=el('div','card');if(c.id)card.id='c3-'+c.id;
+   add(card,el('h3',null,(c.id?c.id+'. ':'')+(c.title||'')),badge(c.area||'other'));
+   if(c['class'])add(card,badge(c['class'],CLSK[c['class']]||'neutral'));
+   add(card,badge('Effort: '+(c.effort||'n/a'),EFFORT[c.effort]||'neutral'),
+    el('p',null,c.what||''),el('p','small muted','Expected benefit: '+(c.expected_benefit||'')));
+   if(c.code_hint)add(card,el('p','small muted','Where it lands in your code: '+c.code_hint));
+   if(D.code_review){var cvg=COV[c.id];
+    var cb=el('div','small');add(cb,el('strong',null,'Code (Box 6): '),badge(cvg?cvg.status:'no code disposition',cvg?(COVK[cvg.status]||'neutral'):'bad'));
+    if(cvg&&cvg.where)add(cb,' '+cvg.where+' ');
+    if(c.id)add(cb,refChip('see Box 6','b6','cov-'+c.id));
+    card.appendChild(cb);}
+   if((c.evidence_ids||[]).length)add(card,el('span','small muted','Evidence: '),evidence(c.evidence_ids));
+   else add(card,el('span','small muted','Untested idea, no supporting paper listed'));
+   add(g,card);
+  });
+  add(root,g);
+ }
+ function dirsBlock(){
+  if(!dirs.length)return;
+  add(root,el('h3',null,'Open gaps and alternative directions (most feasible first)'));
+  var g=el('div','grid');
+  dirs.forEach(function(d,i){
+   var card=el('div','card');
+   add(card,el('h3',null,(i+1)+'. '+(d.title||'')),badge('Feasibility: '+(d.feasibility||'n/a'),FEAS[d.feasibility]||'neutral'),
+    el('p',null,d.why_open||''));
+   if((d.evidence_ids||[]).length)add(card,el('span','small muted','Evidence: '),evidence(d.evidence_ids));
+   add(g,card);
+  });
+  add(root,g);
+ }
+ if(mode==='pivot'){dirsBlock();changesBlock();}else{changesBlock();dirsBlock();}
+ if(!changes.length&&!dirs.length)add(root,el('p','muted','No suggestions were provided.'));
+}
+
+function renderB4(){
+ var root=$('#b4');var T=D.toolkit||{};
+ add(root,el('h2',null,'Box 4 \u00b7 Toolkit for a strong result'));
+ var grid=el('div','grid');
+ var sk=el('div','card');add(sk,el('h3',null,'Skills to learn (priority order)'));
+ var ol=el('ol');
+ (T.skills||[]).slice().sort(function(a,b){return (a.priority||99)-(b.priority||99);}).forEach(function(s){
+  var li=el('li');add(li,el('strong',null,s.name||''),s.why?' \u2013 '+s.why:'');add(ol,li);
+ });
+ add(sk,ol);
+ var ds=el('div','card');add(ds,el('h3',null,'Datasets and benchmarks'));
+ var ul=el('ul');(T.datasets||[]).forEach(function(d){var li=el('li');add(li,el('strong',null,d.name||''),d.note?' \u2013 '+d.note:'');add(ul,li);});add(ds,ul);
+ var me=el('div','card');add(me,el('h3',null,'Evaluation metrics'));
+ var cw=el('div','chips');(T.metrics||[]).forEach(function(m){add(cw,el('span','chip',m));});add(me,cw);
+ var tl=el('div','card');add(tl,el('h3',null,'Libraries, models and compute'));
+ var ul2=el('ul');(T.tools||[]).forEach(function(d){var li=el('li');add(li,el('strong',null,d.name||''),d.note?' \u2013 '+d.note:'');add(ul2,li);});add(tl,ul2);
+ add(grid,sk,ds,me,tl);
+ var ck=el('div','card wide');add(ck,el('h3',null,'Experiment checklist'));
+ var items=T.checklist||[];
+ var prog=el('div','progress');var bar=el('span');prog.appendChild(bar);
+ var pt=el('div','small muted');
+ add(ck,prog,pt);
+ var boxes=[];
+ function upd(){var n=boxes.filter(function(b){return b.checked;}).length;bar.style.width=(items.length?Math.round(100*n/items.length):0)+'%';pt.textContent=n+' of '+items.length+' done';}
+ items.forEach(function(t){
+  var lb=el('label','check');var cb=document.createElement('input');cb.type='checkbox';cb.addEventListener('change',upd);boxes.push(cb);
+  add(lb,cb,el('span',null,t));add(ck,lb);
+ });
+ upd();add(grid,ck);add(root,grid);
+}
+
+function scoreCard(title,blk,extra){
+ var card=el('div','card');
+ add(card,el('h3',null,title),badge(blk.range||'n/a',qkind(blk.range),'big'),el('span','small muted','score '+(blk.score===undefined?'?':blk.score)+' of 12'));
+ var m=el('div','meter');var b=el('span');var pct=Math.max(0,Math.min(100,Math.round(100*(Number(blk.score)||0)/12)));
+ b.style.width=pct+'%';b.style.background='var(--'+qkind(blk.range)+')';m.appendChild(b);card.appendChild(m);
+ if(blk.assumes)add(card,el('p','small','Assumes: '+blk.assumes));
+ if(extra)add(card,extra);
+ return card;
+}
+function renderB5(){
+ var root=$('#b5');var Pb=D.publication;
+ add(root,el('h2',null,'Box 5 \u00b7 Publication outlook: likely journal quartile'));
+ if(!Pb){add(root,el('p','muted','No publication outlook was generated.'));return;}
+ var grid=el('div','grid');
+ if(Pb.as_is)add(grid,scoreCard('As it stands today',Pb.as_is));
+ if(Pb.projected)add(grid,scoreCard('After the Box 3 improvements (projection)',Pb.projected));
+ var rows=[];
+ [['Today',Pb.as_is],['Projected',Pb.projected]].forEach(function(p){((p[1]&&p[1].scorecard)||[]).forEach(function(c){rows.push([p[0],c]);});});
+ if(rows.length){
+  var sc=el('div','card wide');add(sc,el('h3',null,'Scorecard'));
+  var w=el('div','tablewrap');var t=el('table');t.style.minWidth='640px';
+  var hr=el('tr');['When','Criterion','Score','Evidence'].forEach(function(h){add(hr,el('th',null,h));});var thd=el('thead');thd.appendChild(hr);t.appendChild(thd);
+  var tb=el('tbody');rows.forEach(function(r){var tr=el('tr');add(tr,el('td',null,r[0]),el('td',null,r[1].criterion||''),el('td',null,(r[1].score)+' / '+(r[1].max||3)),el('td',null,r[1].evidence||''));tb.appendChild(tr);});
+  t.appendChild(tb);w.appendChild(t);sc.appendChild(w);grid.appendChild(sc);
+ }
+ function venueTable(title,items,cols){
+  var c=el('div','card wide');add(c,el('h3',null,title));
+  var w=el('div','tablewrap');var t=el('table');t.style.minWidth='700px';
+  var hr=el('tr');cols.forEach(function(k){add(hr,el('th',null,k[0]));});var thd=el('thead');thd.appendChild(hr);t.appendChild(thd);
+  var tb=el('tbody');
+  items.forEach(function(x){var tr=el('tr');cols.forEach(function(k){var td=el('td');var v=k[1](x);if(v&&v.nodeType)td.appendChild(v);else td.textContent=v===undefined||v===null?'':String(v);tr.appendChild(td);});tb.appendChild(tr);});
+  t.appendChild(tb);w.appendChild(t);c.appendChild(w);return c;
+ }
+ var ver=function(x){return x.verified?badge('verified','good'):badge('unverified','warn');};
+ var ve=Pb.venue_evidence||[];
+ if(ve.length)add(grid,venueTable('Where similar work was published',ve,[
+  ['Venue',function(x){return x.venue;}],['Type',function(x){return x.type;}],['Quartile',function(x){return qbadge(x.quartile);}],
+  ['Category',function(x){return x.category;}],['Year',function(x){return x.year;}],['Papers',function(x){return evidence(x.paper_ids);}],['Check',ver]]));
+ var cv=Pb.candidate_venues||[];
+ var TIER={'safe':'good','target':'warn','reach':'bad'};
+ if(cv.length)add(grid,venueTable('Candidate venues',cv,[
+  ['Tier',function(x){return badge(x.tier||'?',TIER[x.tier]||'neutral');}],['Venue',function(x){return x.name;}],['Type',function(x){return x.type;}],
+  ['Quartile',function(x){return qbadge(x.quartile);}],['Fit',function(x){return x.fit;}],['Caution',function(x){return x.caution;}],['Check',ver]]));
+ add(root,grid);
+ var cav=Pb.caveats||[];
+ if(cav.length){var co=el('div','callout');add(co,el('strong',null,'Read this before you rely on it'));var ul=el('ul');cav.forEach(function(c){add(ul,el('li',null,c));});add(co,ul);add(root,co);}
+}
+
+function simpleTable(items,cols,minw){
+ var w=el('div','tablewrap');var t=el('table');t.style.minWidth=(minw||700)+'px';
+ var hr=el('tr');cols.forEach(function(k){add(hr,el('th',null,k[0]));});var thd=el('thead');thd.appendChild(hr);t.appendChild(thd);
+ var tb=el('tbody');
+ items.forEach(function(x){var tr=el('tr');cols.forEach(function(k){var td=el('td');var v=k[1](x);if(v&&v.nodeType)td.appendChild(v);else td.textContent=(v===undefined||v===null)?'':String(v);tr.appendChild(td);});tb.appendChild(tr);});
+ t.appendChild(tb);w.appendChild(t);return w;
+}
+var SEVK={'high':'bad','medium':'warn','low':'neutral'};
+var ACTK={'fixed':'good','flagged':'warn','skipped':'neutral'};
+var CLSK={'safe':'good','protocol':'warn','method':'bad'};
+function renderB6(){
+ var root=$('#b6');var C=D.code_review;
+ add(root,el('h2',null,'Box 6 \u00b7 Code review and improved rewrite'));
+ if(!C){add(root,el('p','muted','No code was provided, so no code review was done.'));return;}
+ var V=C.verification||{};
+ var top=el('div','stats');
+ add(top,badge(V.syntax_ok?'Compiles':'Syntax error',V.syntax_ok?'good':'bad'),
+  badge(V.guard_ok?'Novelty code unchanged':'Protected code CHANGED',V.guard_ok?'good':'bad'),
+  badge('Findings: '+(V.findings_before===undefined?'?':V.findings_before)+' \u2192 '+(V.findings_after===undefined?'?':V.findings_after)));
+ add(root,top);
+ var grid=el('div','grid');
+ var pc=el('div','card');add(pc,el('h3',null,'Kept identical (carries your contribution)'));
+ var ul=el('ul');(C.protected||[]).forEach(function(x){var li=el('li');add(li,el('strong',null,x.name||''),x.lines?' (lines '+x.lines+')':'',x.why?' \u2013 '+x.why:'');add(ul,li);});
+ add(pc,ul);
+ var nc=el('div','card');add(nc,el('h3',null,'Not executed or not verified'));
+ var nl=el('ul');var nr=V.not_run||[];nr.forEach(function(x){add(nl,el('li',null,x));});if(!nr.length)add(nl,el('li',null,'Nothing listed'));
+ add(nc,nl);add(grid,pc,nc);
+var allChg=((D.improvements&&D.improvements.changes)||[]);
+ if(allChg.length){
+  var cc=el('div','card wide');add(cc,el('h3',null,'Box 3 to code: what the code does about every Box 3 change'));
+  var done=allChg.filter(function(c){var v=COV[c.id];return v&&(v.status==='implemented'||v.status==='opt-in');}).length;
+  var open=allChg.filter(function(c){var v=COV[c.id];return !v||v.status==='pending';}).length;
+  add(cc,badge(done+' of '+allChg.length+' written',done===allChg.length?'good':'warn'));
+  if(open)add(cc,badge(open+' without code','bad'));
+  add(cc,simpleTable(allChg,[
+   ['Box 3',function(x){return x.id?refChip(x.id,'b3','c3-'+x.id):'';}],
+   ['Change',function(x){return x.title;}],
+   ['Class',function(x){return badge(x['class']||'?',CLSK[x['class']]||'neutral');}],
+   ['Code status',function(x){var v=COV[x.id];return badge(v?v.status:'no code disposition',v?(COVK[v.status]||'neutral'):'bad');}],
+   ['Where',function(x){var v=COV[x.id];return v?v.where:'';}],
+   ['How or reason',function(x){var v=COV[x.id];return v?(v.how||v.reason||''):'';}]],900));
+  var covTr=cc.querySelectorAll('tbody tr');allChg.forEach(function(x,i){if(x.id&&covTr[i])covTr[i].id='cov-'+x.id;});
+  add(cc,el('p','small muted','implemented = default behaviour (safe or protocol changes). opt-in = method changes, written as a flag that is off by default or as a separate variant file, never inside the protected code. not-in-code and declined always give a reason.'));
+  add(grid,cc);
+ }
+ var fs=C.findings||[];
+ if(fs.length){
+  var fc=el('div','card wide');add(fc,el('h3',null,'Findings and what was done'));
+  add(fc,simpleTable(fs,[
+   ['Severity',function(x){return badge(x.severity||'?',SEVK[x.severity]||'neutral');}],
+   ['Line',function(x){return x.line;}],
+   ['Finding',function(x){return x.title;}],
+   ['Impact on the paper',function(x){return x.paper_impact;}],
+   ['Action',function(x){return badge(x.action||'?',ACTK[x.action]||'neutral');}],
+   ['Class',function(x){return badge(x['class']||'?',CLSK[x['class']]||'neutral');}],
+   ['Box 3',function(x){return x.box3_ref?refChip(x.box3_ref,'b3','c3-'+x.box3_ref):'';}],
+   ['Change',function(x){return x.change;}]],1100));
+  add(fc,el('p','small muted','Class: safe = no effect on method or protocol; protocol = report it in the paper; method = never applied silently.'));
+  add(grid,fc);
+ }
+ (C.rewritten||[]).forEach(function(r){
+  var card=el('div','card wide');add(card,el('h3',null,r.path||'rewritten file'),el('p','small muted',r.summary||''));
+  if(r.content){
+   var d=document.createElement('details');d.appendChild(el('summary',null,'Show code'));
+   var btn=el('button','plain','Copy code');btn.type='button';
+   btn.addEventListener('click',function(){
+    var ok=function(){btn.textContent='Copied';};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(r.content).then(ok,function(){btn.textContent='Copy failed';});}
+    else{btn.textContent='Copy not supported here';}
+   });
+   var pre=el('pre','code');pre.textContent=r.content;add(d,btn,pre);card.appendChild(d);
+  }
+  add(grid,card);
+ });
+ add(root,grid);
+ var st=C.next_steps||[];
+ if(st.length){var co=el('div','callout');add(co,el('strong',null,'Next steps for the code'));var ol=el('ol');st.forEach(function(x){add(ol,el('li',null,x));});add(co,ol);add(root,co);}
+}
+
+function renderNext(){
+ var root=$('#next');add(root,el('h2',null,'Top 3 next actions'));
+ var ol=el('ol');(D.next_actions||[]).forEach(function(a){add(ol,el('li',null,a));});add(root,ol);
+}
+
+var tabs=[['b1','Box 1 \u00b7 Landscape'],['b2','Box 2 \u00b7 Novelty'],['b3','Box 3 \u00b7 Improve'],['b4','Box 4 \u00b7 Toolkit'],['b5','Box 5 \u00b7 Publication'],['b6','Box 6 \u00b7 Code']];
+function initTabs(){
+ var nav=$('#tabs');var btns=[];
+ function show(id){tabs.forEach(function(t,i){$('#'+t[0]).hidden=(t[0]!==id);btns[i].setAttribute('aria-selected',String(t[0]===id));});}
+ tabs.forEach(function(t){
+  var b=el('button','tab',t[1]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-controls',t[0]);
+  b.addEventListener('click',function(){show(t[0]);});nav.appendChild(b);btns.push(b);
+ });
+ showTab=show;show('b1');
+}
+
+renderHeader();renderB1();renderB2();renderB3();renderB4();renderB5();renderB6();renderNext();initTabs();
+$('#printBtn').addEventListener('click',function(){window.print();});
+})();
+</script>
+</body>
+</html>

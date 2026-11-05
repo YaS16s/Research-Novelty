@@ -1,0 +1,5 @@
+{"organic_results":[
+ {"title":"LSTM motion model inside an OC-SORT tracker for UAV video","link":"https://example.org/1","snippet":"We replace the Kalman filter with an LSTM in OC-SORT for drone tracking",
+  "publication_info":{"summary":"A Author, B Author - Example Drones Letters, 2025 - example.org"},"inline_links":{"cited_by":{"total":9}}},
+ {"title":"Another paper","link":"https://example.org/x","snippet":"Nothing relevant here","publication_info":{"summary":"C Author - Some Venue, 2021 - x.org"}}
+]}

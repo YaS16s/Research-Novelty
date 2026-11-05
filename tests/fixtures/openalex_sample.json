@@ -1,0 +1,9 @@
+{"results":[
+ {"id":"https://openalex.org/W1","doi":"https://doi.org/10.0000/example.1","title":"LSTM motion model inside an OC-SORT tracker for UAV video","display_name":"LSTM motion model inside an OC-SORT tracker for UAV video","publication_year":2025,"cited_by_count":7,
+  "primary_location":{"source":{"display_name":"Example Drones Letters","issn_l":"2233-4455"},"landing_page_url":"https://example.org/1"},
+  "abstract_inverted_index":{"We":[0],"replace":[1],"the":[2],"Kalman":[3],"filter":[4],"with":[5],"an":[6],"LSTM":[7],"in":[8],"OC-SORT":[9],"for":[10],"drone":[11],"tracking":[12]}},
+ {"id":"https://openalex.org/W2","doi":null,"title":"Small object detection with a P2 head on YOLOv11","display_name":"Small object detection with a P2 head on YOLOv11","publication_year":2024,"cited_by_count":3,
+  "primary_location":{"source":{"display_name":"Journal of Example Vision","issn_l":"1234-5678"},"landing_page_url":"https://example.org/2"},
+  "abstract_inverted_index":{"A":[0],"P2":[1],"head":[2],"improves":[3],"tiny":[4],"targets":[5]}},
+ {"id":"https://openalex.org/W3","doi":null,"title":"An unrelated study of soil","display_name":"An unrelated study of soil","publication_year":2023,"cited_by_count":0,"primary_location":null,"abstract_inverted_index":null}
+]}

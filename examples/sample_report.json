@@ -1,0 +1,608 @@
+{
+  "meta": {
+    "title": "[SAMPLE] Attention module on a YOLO baseline for small-object detection",
+    "date": "2026-10-27",
+    "task": "small-object detection in aerial images",
+    "baseline": "[SAMPLE] YOLO-style detector",
+    "proposed_model": "[SAMPLE] YOLO + cross-scale attention",
+    "delta": "Adds a cross-scale attention module to the neck of the baseline detector.",
+    "keywords": [
+      "small object detection",
+      "aerial",
+      "attention",
+      "neck"
+    ],
+    "searches_run": 14,
+    "consensus_used": true
+  },
+  "papers": [
+    {
+      "id": "P1",
+      "title": "[SAMPLE] Example Paper A",
+      "authors": "A. Author et al.",
+      "year": 2025,
+      "venue": "Example Venue",
+      "url": "https://example.com/a",
+      "source": "Consensus",
+      "relation": "same-baseline",
+      "problem": "Small objects lost in deep layers",
+      "approach": "Adds a shallow detection head",
+      "dataset": "Dataset X",
+      "results": "+2.1 AP over baseline",
+      "shortcomings": "Higher latency",
+      "verified": true
+    },
+    {
+      "id": "P2",
+      "title": "[SAMPLE] Example Paper B",
+      "authors": "B. Author et al.",
+      "year": 2024,
+      "venue": "Example Journal",
+      "url": "https://example.com/b",
+      "source": "Both",
+      "relation": "same-baseline",
+      "problem": "Weak feature fusion across scales",
+      "approach": "Attention-based neck",
+      "dataset": "Dataset X",
+      "results": "+3.0 AP over baseline",
+      "shortcomings": "Not tested on night scenes",
+      "verified": true
+    },
+    {
+      "id": "P3",
+      "title": "[SAMPLE] Example Paper C",
+      "authors": "C. Author et al.",
+      "year": 2023,
+      "venue": "arXiv",
+      "url": "https://example.com/c",
+      "source": "Google",
+      "relation": "same-task",
+      "problem": "Dense tiny objects",
+      "approach": "Transformer encoder",
+      "dataset": "Dataset Y",
+      "results": "High accuracy",
+      "shortcomings": "Heavy compute",
+      "verified": true
+    },
+    {
+      "id": "P4",
+      "title": "[SAMPLE] Example Paper D",
+      "authors": "D. Author et al.",
+      "year": 2025,
+      "venue": "Example Conf.",
+      "url": "https://example.com/d",
+      "source": "Consensus",
+      "relation": "same-task",
+      "problem": "Label noise on tiny boxes",
+      "approach": "Better box loss",
+      "dataset": "Dataset Y",
+      "results": "+1.4 AP",
+      "shortcomings": "Needs tuning per dataset",
+      "verified": false
+    },
+    {
+      "id": "P5",
+      "title": "[SAMPLE] Example Paper E",
+      "authors": "E. Author et al.",
+      "year": 2022,
+      "venue": "Example Conf.",
+      "url": "https://example.com/e",
+      "source": "Google",
+      "relation": "adjacent",
+      "problem": "Attention for medical image lesions",
+      "approach": "Cross-scale attention",
+      "dataset": "Medical set",
+      "results": "Better recall",
+      "shortcomings": "Different domain",
+      "verified": true
+    },
+    {
+      "id": "P6",
+      "title": "[SAMPLE] Example Paper F",
+      "authors": "F. Author et al.",
+      "year": 2026,
+      "venue": "arXiv",
+      "url": "https://example.com/f",
+      "source": "Both",
+      "relation": "same-task",
+      "problem": "Real-time detection on edge devices",
+      "approach": "Pruned lightweight detector",
+      "dataset": "Dataset X",
+      "results": "2x faster",
+      "shortcomings": "Lower accuracy on tiny objects",
+      "verified": true
+    }
+  ],
+  "user_model": {
+    "label": "Your model",
+    "problem": "Small-object detection with low extra cost",
+    "approach": "Cross-scale attention in the neck",
+    "dataset": "Dataset X",
+    "results": "To be measured",
+    "shortcomings": "No comparison on a second dataset yet"
+  },
+  "landscape": {
+    "common_gaps": [
+      "Few papers report latency on edge hardware",
+      "Most results use a single dataset",
+      "Robustness to poor lighting is rarely tested"
+    ]
+  },
+  "novelty": {
+    "baseline_status": "Partially",
+    "baseline_evidence": "P1 and P2 improve small-object AP on Dataset X, but with extra latency or no low-light testing.",
+    "baseline_paper_ids": [
+      "P1",
+      "P2"
+    ],
+    "closest_matches": [
+      {
+        "paper_id": "P2",
+        "overlap": "High",
+        "what_overlaps": "Attention in the neck of the same baseline",
+        "what_differs": "Uses single-scale attention, not cross-scale"
+      },
+      {
+        "paper_id": "P5",
+        "overlap": "Low",
+        "what_overlaps": "Cross-scale attention idea",
+        "what_differs": "Medical images, different task"
+      }
+    ],
+    "verdict": "Incremental",
+    "verdict_reason": "A close match (P2) already puts attention in the neck. The cross-scale variant was not found in 9 queries across Consensus, web search and OpenAlex, but Google Scholar itself was not queried directly, so treat the verdict as provisional (see the residual risk)."
+  },
+  "improvements": {
+    "mode": "both",
+    "changes": [
+      {
+        "title": "Add a low-cost shallow head",
+        "area": "architecture",
+        "what": "Add a high-resolution detection head fed by the new attention features",
+        "expected_benefit": "Better recall on tiny objects",
+        "effort": "Medium",
+        "evidence_ids": [
+          "P1"
+        ],
+        "id": "C1",
+        "class": "method",
+        "code_hint": "[SAMPLE] neck of the model (new variant YAML)"
+      },
+      {
+        "title": "Try a tiny-box-aware loss",
+        "area": "loss",
+        "what": "Swap the box loss for one designed for tiny objects",
+        "expected_benefit": "Less localisation error on small boxes",
+        "effort": "Low",
+        "evidence_ids": [
+          "P4"
+        ],
+        "id": "C2",
+        "class": "method",
+        "code_hint": "[SAMPLE] loss selection in the training function"
+      },
+      {
+        "title": "Test on a second dataset",
+        "area": "evaluation",
+        "what": "Run the same training recipe on another benchmark",
+        "expected_benefit": "Shows generalisation",
+        "effort": "Low",
+        "evidence_ids": [],
+        "id": "C3",
+        "class": "protocol",
+        "code_hint": "[SAMPLE] evaluation: dataset list in the config"
+      },
+      {
+        "id": "C4",
+        "title": "Train to convergence",
+        "class": "protocol",
+        "code_hint": "[SAMPLE] EPOCHS setting",
+        "area": "training",
+        "what": "Train 100+ epochs instead of a smoke-test run",
+        "expected_benefit": "Numbers that can be compared with published results",
+        "effort": "Low",
+        "evidence_ids": []
+      },
+      {
+        "id": "C5",
+        "title": "Train the baseline under identical settings",
+        "class": "protocol",
+        "code_hint": "[SAMPLE] train function called for both models",
+        "area": "evaluation",
+        "what": "Train the plain baseline with the same recipe, initialisation and seed",
+        "expected_benefit": "A fair ablation for the improvement claim",
+        "effort": "Medium",
+        "evidence_ids": [
+          "P1"
+        ]
+      }
+    ],
+    "directions": [
+      {
+        "title": "Robustness to poor lighting",
+        "why_open": "Common gap: most attention-neck papers skip low-light tests",
+        "feasibility": "High",
+        "evidence_ids": [
+          "P2"
+        ]
+      },
+      {
+        "title": "Edge-device latency study",
+        "why_open": "Few papers report latency next to accuracy",
+        "feasibility": "Medium",
+        "evidence_ids": [
+          "P6"
+        ]
+      }
+    ]
+  },
+  "toolkit": {
+    "skills": [
+      {
+        "name": "Reproduce the baseline",
+        "priority": 1,
+        "why": "Every comparison depends on it"
+      },
+      {
+        "name": "Ablation design",
+        "priority": 2,
+        "why": "Proves each module matters"
+      },
+      {
+        "name": "Edge deployment basics",
+        "priority": 3,
+        "why": "Latency results strengthen the paper"
+      }
+    ],
+    "datasets": [
+      {
+        "name": "Dataset X (from P1, P2)",
+        "note": "Use the same split as the baseline papers"
+      }
+    ],
+    "metrics": [
+      "mAP@0.5",
+      "mAP@0.5:0.95",
+      "small-object AP",
+      "FPS",
+      "parameters"
+    ],
+    "tools": [
+      {
+        "name": "PyTorch + Ultralytics",
+        "note": "Training and baseline reproduction"
+      },
+      {
+        "name": "Weights & Biases",
+        "note": "Experiment tracking"
+      }
+    ],
+    "checklist": [
+      "Reproduce the baseline and report your number next to the paper's",
+      "Ablate each new module separately",
+      "Run 3 seeds and report mean and spread",
+      "Report parameters, FLOPs and latency",
+      "Evaluate on a second dataset"
+    ]
+  },
+  "next_actions": [
+    "Reproduce the baseline on the same data split",
+    "Read P2 closely and write down exactly how cross-scale attention differs",
+    "Run the ablation: baseline, +attention, +attention+shallow head"
+  ],
+  "verification": {
+    "providers": [
+      "consensus",
+      "web_search",
+      "openalex"
+    ],
+    "google_scholar_direct": false,
+    "queries": [
+      {
+        "q": "[SAMPLE] query 1",
+        "provider": "web_search",
+        "hits": 8
+      },
+      {
+        "q": "[SAMPLE] query 2",
+        "provider": "web_search",
+        "hits": 6
+      },
+      {
+        "q": "[SAMPLE] query 3",
+        "provider": "web_search",
+        "hits": 9
+      },
+      {
+        "q": "[SAMPLE] query 4",
+        "provider": "consensus",
+        "hits": 12
+      },
+      {
+        "q": "[SAMPLE] query 5",
+        "provider": "openalex",
+        "hits": 10
+      },
+      {
+        "q": "[SAMPLE] query 6",
+        "provider": "openalex",
+        "hits": 10
+      },
+      {
+        "q": "[SAMPLE] query 7",
+        "provider": "openalex",
+        "hits": 7
+      },
+      {
+        "q": "[SAMPLE] query 8",
+        "provider": "web_search",
+        "hits": 5
+      },
+      {
+        "q": "[SAMPLE] query 9",
+        "provider": "openalex",
+        "hits": 9
+      }
+    ],
+    "must_terms": [
+      "attention | cross-scale",
+      "YOLO | YOLOv11",
+      "small object | tiny object",
+      "aerial | UAV | drone"
+    ],
+    "candidates": [
+      {
+        "title": "[SAMPLE] Example Paper B",
+        "year": 2024,
+        "url": "https://example.com/b",
+        "coverage": 0.75,
+        "note": "Attention neck on the same baseline; single-scale, not cross-scale"
+      },
+      {
+        "title": "[SAMPLE] Example Paper E",
+        "year": 2022,
+        "url": "https://example.com/e",
+        "coverage": 0.5,
+        "note": "Cross-scale attention, but medical images"
+      },
+      {
+        "title": "[SAMPLE] Example Paper G",
+        "year": 2023,
+        "url": "https://example.com/g",
+        "coverage": 0.25,
+        "note": "Shares only the aerial setting"
+      }
+    ],
+    "residual_risk": "[SAMPLE] Searched Consensus, web search and OpenAlex. Google Scholar was not queried directly (add a SerpApi key to include it). Very recent preprints and non-English venues may be missing."
+  },
+  "publication": {
+    "as_is": {
+      "score": 5,
+      "range": "Q3-Q4",
+      "scorecard": [
+        {
+          "criterion": "Novelty",
+          "score": 1,
+          "max": 3,
+          "evidence": "Verdict Incremental; Paper B is close"
+        },
+        {
+          "criterion": "Evidence strength",
+          "score": 0,
+          "max": 3,
+          "evidence": "No results yet"
+        },
+        {
+          "criterion": "Significance and fit",
+          "score": 2,
+          "max": 3,
+          "evidence": "Addresses a gap named in Box 1"
+        },
+        {
+          "criterion": "Reproducibility and writing",
+          "score": 2,
+          "max": 3,
+          "evidence": "Setup is clear; code not released"
+        }
+      ]
+    },
+    "projected": {
+      "score": 9,
+      "range": "Q2",
+      "assumes": "[SAMPLE] ablations show the module helps and a second dataset confirms it",
+      "scorecard": [
+        {
+          "criterion": "Novelty",
+          "score": 2,
+          "max": 3,
+          "evidence": "Distinct angle: latency and low-light robustness"
+        },
+        {
+          "criterion": "Evidence strength",
+          "score": 2,
+          "max": 3,
+          "evidence": "Ablations plus 3 recent methods"
+        },
+        {
+          "criterion": "Significance and fit",
+          "score": 2,
+          "max": 3,
+          "evidence": "Same"
+        },
+        {
+          "criterion": "Reproducibility and writing",
+          "score": 3,
+          "max": 3,
+          "evidence": "Code and configs released"
+        }
+      ]
+    },
+    "venue_evidence": [
+      {
+        "venue": "[SAMPLE] Journal of Example Vision",
+        "type": "journal",
+        "quartile": "Q2",
+        "category": "Computer Vision and Pattern Recognition",
+        "year": 2024,
+        "source": "SAMPLE",
+        "paper_ids": [
+          "P2"
+        ],
+        "verified": false
+      },
+      {
+        "venue": "[SAMPLE] Example Conf.",
+        "type": "conference",
+        "quartile": "n/a",
+        "category": "",
+        "year": 2025,
+        "source": "SAMPLE",
+        "paper_ids": [
+          "P4",
+          "P5"
+        ],
+        "verified": false
+      }
+    ],
+    "candidate_venues": [
+      {
+        "name": "[SAMPLE] Example Drones Letters",
+        "tier": "safe",
+        "type": "journal",
+        "quartile": "n/a",
+        "category": "",
+        "fit": "Applied UAV detection",
+        "caution": "Check APC and indexing",
+        "verified": false
+      },
+      {
+        "name": "[SAMPLE] Journal of Example Vision",
+        "tier": "target",
+        "type": "journal",
+        "quartile": "n/a",
+        "category": "",
+        "fit": "Published close work (P2)",
+        "caution": "Needs a second dataset",
+        "verified": false
+      }
+    ],
+    "caveats": [
+      "A quartile belongs to the journal, not the paper.",
+      "This is an estimate that depends on results not yet produced, not a promise.",
+      "[SAMPLE] data: quartiles are placeholders. Verify real ones with SCImago."
+    ]
+  },
+  "code_review": {
+    "files_reviewed": [
+      "[SAMPLE] train.py"
+    ],
+    "protected": [
+      {
+        "name": "[SAMPLE] Cross-scale attention module",
+        "lines": "40-88 (now 62-110)",
+        "why": "Implements the contribution; kept identical"
+      }
+    ],
+    "findings": [
+      {
+        "id": "epochs-tiny",
+        "severity": "high",
+        "line": 51,
+        "title": "[SAMPLE] epochs=3 is a smoke test",
+        "paper_impact": "Converged numbers are needed for any comparison.",
+        "action": "fixed",
+        "class": "protocol",
+        "change": "Default 100 with a smoke-test switch.",
+        "box3_ref": "C4"
+      },
+      {
+        "id": "no-baseline",
+        "severity": "medium",
+        "line": 51,
+        "title": "[SAMPLE] No baseline trained",
+        "paper_impact": "The improvement claim needs a baseline under identical settings.",
+        "action": "fixed",
+        "class": "protocol",
+        "change": "[SAMPLE] TRAIN_BASELINE=1 runs the baseline with identical settings.",
+        "box3_ref": "C5"
+      },
+      {
+        "id": "no-seed",
+        "severity": "medium",
+        "line": 1,
+        "title": "[SAMPLE] No seed",
+        "paper_impact": "Runs are not reproducible.",
+        "action": "fixed",
+        "class": "safe",
+        "change": "Seeds set and recorded."
+      },
+      {
+        "id": "arch-idea",
+        "severity": "low",
+        "line": 60,
+        "title": "[SAMPLE] Add a shallow high-resolution head (Box 3)",
+        "paper_impact": "Could improve recall on tiny objects.",
+        "action": "flagged",
+        "class": "method",
+        "change": "[SAMPLE] Written as an opt-in variant (variant_shallow_head.yaml), default off.",
+        "box3_ref": "C1"
+      }
+    ],
+    "rewritten": [
+      {
+        "path": "[SAMPLE] improved_train.py",
+        "summary": "Placeholder example of a rewritten file.",
+        "content": "# [SAMPLE] placeholder\nSEED = 0\nEPOCHS = 100  # was 3\n"
+      },
+      {
+        "path": "[SAMPLE] variant_shallow_head.yaml",
+        "summary": "Placeholder opt-in architecture variant for C1.",
+        "content": "# [SAMPLE] placeholder variant\n"
+      }
+    ],
+    "verification": {
+      "syntax_ok": true,
+      "guard_ok": true,
+      "findings_before": 3,
+      "findings_after": 0,
+      "not_run": [
+        "[SAMPLE] Training was not run"
+      ]
+    },
+    "next_steps": [
+      "[SAMPLE] Run a smoke test first",
+      "[SAMPLE] Then the full run with the baseline"
+    ],
+    "coverage": [
+      {
+        "ref": "C1",
+        "status": "opt-in",
+        "where": "[SAMPLE] variant_shallow_head.yaml, enabled with HEAD=shallow",
+        "how": "New model YAML with the extra head; the protected module is untouched"
+      },
+      {
+        "ref": "C2",
+        "status": "opt-in",
+        "where": "[SAMPLE] LOSS_VARIANT=tiny flag (default off)",
+        "how": "Selects the tiny-box-aware loss; default loss unchanged"
+      },
+      {
+        "ref": "C3",
+        "status": "not-in-code",
+        "reason": "[SAMPLE] needs a second dataset to be downloaded and licensed first"
+      },
+      {
+        "ref": "C4",
+        "status": "implemented",
+        "where": "[SAMPLE] EPOCHS=100 default, SMOKE_TEST=1 for a quick check",
+        "how": "Default raised from 3 to 100"
+      },
+      {
+        "ref": "C5",
+        "status": "implemented",
+        "where": "[SAMPLE] TRAIN_BASELINE=1 runs the same function for the baseline",
+        "how": "Same recipe, init and seed"
+      }
+    ]
+  }
+}
